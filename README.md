@@ -175,6 +175,28 @@ compares these items:
 - continuations;
 - prompts of one token.
 
+## Inference speed
+
+We measured the vLLM model on one NVIDIA B300 GPU with `scripts/bench_vllm.py`. The model had
+a 1.97B backbone and 2.0B Engram table parameters. Each request had a 512-token prompt and
+generated 256 tokens. All requests of a batch started at the same time. The run used vLLM 0.29,
+bf16, CUDA graphs for decode-only steps and `ENGRAM_COMPILE=1`.
+
+![Generated tokens per second for 1 to 512 concurrent requests on one B300 GPU](docs/vllm-throughput-b300.png)
+
+| Concurrent requests | 1 | 8 | 64 | 512 |
+|---|---:|---:|---:|---:|
+| Generated tokens per second, all requests | 244 | 1,789 | 7,833 | 11,551 |
+| Generated tokens per second, one request | 244 | 224 | 122 | 23 |
+
+In eager mode (`enforce_eager=True`), one request generates only 26 tokens per second. Use CUDA
+graphs for decode.
+
+The same backbone without Engram, in an unchanged vLLM with its default compilation, generates
+454 tokens per second for one request and 25,132 tokens per second for 512 requests. In eager
+mode, Engram costs only 15-30%. Thus we think that most of the difference comes from the
+compilation that the Engram model cannot use yet (see [Limitations](#limitations-v01)).
+
 ## Layout
 
 ```
@@ -188,7 +210,8 @@ src/megatron_engram/
   vllm_model.py, vllm_plugin.py                                  vLLM model and registration
   compression.py  optional map that compresses token ids
 scripts/          training entry point, compression-map builder, HF export, verification,
-                  vLLM wrapper, vLLM package for an export
+                  vLLM wrapper, vLLM package for an export, vLLM speed benchmark
+docs/             figures for this README
 examples/         smoke_test.sh: unit tests and short training runs on one GPU
 tests/            unit tests, Megatron integration tests (GPU), inference tests
 ```
