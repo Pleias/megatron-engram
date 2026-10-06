@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "megatron-engram"
+version = "0.1.0"
+description = "Engram n-gram memory (DeepSeek, 2026) for Megatron-Core, as a plug-in"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["torch>=2.4", "numpy"]
+
+[project.optional-dependencies]
+compression = ["transformers", "tokenizers"]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/Pleias/megatron-engram"
+Repository = "https://github.com/Pleias/megatron-engram"
+
+[project.entry-points."vllm.general_plugins"]
+megatron_engram = "megatron_engram.vllm_plugin:register"
+
+[tool.setuptools.packages.find]
+where = ["src"]

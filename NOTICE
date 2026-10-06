@@ -1,0 +1,9 @@
+megatron-engram
+Copyright 2026 The megatron-engram authors
+
+This product includes hashing and module logic that follows DeepSeek's Engram
+reference implementation (engram_demo_v1.py):
+
+    https://github.com/deepseek-ai/Engram
+    Copyright (c) 2023 DeepSeek
+    Licensed under the Apache License, Version 2.0
